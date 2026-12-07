@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Warung Senja — a point &amp; click mini-adventure</title>
+<style>
+  html,body{margin:0;padding:0;background:#1b1030;height:100%;font-family:Georgia,'Times New Roman',serif;}
+  #wrap{width:1280px;margin:0 auto;}
+  svg{display:block;width:1280px;height:600px;cursor:pointer;}
+  .hotspot{cursor:pointer;}
+  .hotspot .glow{opacity:0;transition:opacity .15s;}
+  .hotspot:hover .glow{opacity:.55;}
+  #bar{background:#241239;color:#ffe9c4;padding:10px 18px 14px;border-top:4px solid #b96a25;}
+  #dialogue{font-size:24px;min-height:34px;line-height:1.35;}
+  #dialogue b{color:#ffb84d;}
+  #inv{display:flex;gap:12px;margin-top:10px;align-items:center;}
+  #inv .label{font-size:18px;letter-spacing:2px;color:#cfa6ff;}
+  .slot{width:76px;height:76px;border:3px solid #8a5a2b;border-radius:10px;background:#170b28;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;color:#ffe9c4;cursor:pointer;}
+  .slot small{font-size:11px;font-family:Georgia,serif;}
+  .slot.sel{border-color:#ffd34d;box-shadow:0 0 12px #ffd34d;}
+  .slot.used{opacity:.45;}
+  #hint{margin-left:auto;font-size:16px;color:#b9a8d9;text-align:right;max-width:420px;}
+</style>
+</head>
+<body>
+<div id="wrap">
+<svg id="scene" viewBox="0 0 1280 600" xmlns="http://www.w3.org/2000/svg">
+  <!-- dusk sky -->
+  <rect width="1280" height="600" fill="#2c1650"/>
+  <rect width="1280" height="210" fill="#4a2160"/>
+  <circle cx="1080" cy="105" r="52" fill="#ff9d45"/>
+  <circle cx="1080" cy="105" r="78" fill="#ff9d45" opacity=".18"/>
+  <circle cx="180" cy="60" r="3" fill="#fff"/><circle cx="330" cy="38" r="2.5" fill="#fff"/><circle cx="520" cy="70" r="2" fill="#fff"/><circle cx="700" cy="40" r="3" fill="#fff"/><circle cx="880" cy="55" r="2" fill="#fff"/>
+  <!-- distant rooftops -->
+  <path d="M0 210 L90 160 L180 210 L300 150 L430 210 L560 165 L700 210 L840 155 L980 210 L1120 165 L1280 210 L1280 240 L0 240 Z" fill="#381d54"/>
+  <!-- ground -->
+  <rect y="470" width="1280" height="130" fill="#3d2417"/>
+  <rect y="470" width="1280" height="10" fill="#5a3a20"/>
+  <!-- warung stall -->
+  <rect x="120" y="230" width="760" height="260" fill="#7a4a21"/>
+  <rect x="120" y="230" width="760" height="260" fill="none" stroke="#4c2c10" stroke-width="8"/>
+  <path d="M90 235 L500 130 L910 235 Z" fill="#b03a2e"/>
+  <path d="M90 235 L500 130 L910 235" fill="none" stroke="#7c241a" stroke-width="10"/>
+  <rect x="120" y="300" width="760" height="16" fill="#4c2c10"/>
+  <!-- hanging sign -->
+  <rect x="430" y="238" width="240" height="52" rx="8" fill="#ffd34d" stroke="#8a5a2b" stroke-width="4"/>
+  <text x="550" y="274" text-anchor="middle" font-size="30" font-weight="bold" fill="#5a2d0c" font-family="Georgia,serif">WARUNG SENJA</text>
+  <!-- shelves with jars -->
+  <rect x="150" y="330" width="200" height="10" fill="#4c2c10"/>
+  <rect x="165" y="285" width="34" height="46" rx="6" fill="#e74c3c" opacity=".85"/><rect x="210" y="292" width="30" height="39" rx="6" fill="#f1c40f" opacity=".85"/><rect x="250" y="285" width="34" height="46" rx="6" fill="#2ecc71" opacity=".85"/><rect x="295" y="292" width="30" height="39" rx="6" fill="#e67e22" opacity=".85"/>
+  <rect x="150" y="420" width="200" height="10" fill="#4c2c10"/>
+  <rect x="168" y="382" width="40" height="40" rx="6" fill="#9b59b6" opacity=".85"/><rect x="222" y="382" width="40" height="40" rx="6" fill="#3498db" opacity=".85"/><rect x="276" y="382" width="40" height="40" rx="6" fill="#e91e63" opacity=".8"/>
+  <!-- counter -->
+  <rect x="380" y="400" width="470" height="90" fill="#96622c"/>
+  <rect x="380" y="400" width="470" height="16" fill="#c98d45"/>
+  <!-- Bu Sari the keeper (character) -->
+  <g id="keeper">
+    <ellipse cx="620" cy="486" rx="52" ry="8" fill="#000" opacity=".25"/>
+    <path d="M575 490 L590 385 L650 385 L665 490 Z" fill="#0e7a6d"/>
+    <rect x="588" y="430" width="64" height="14" fill="#f4d03f"/>
+    <circle cx="620" cy="345" r="42" fill="#a0663a"/>
+    <path d="M578 338 a42 42 0 0 1 84 0 l0 -14 a42 30 0 0 0 -84 0 Z" fill="#5b2c83"/>
+    <rect x="576" y="322" width="88" height="12" rx="6" fill="#ffd34d"/>
+    <circle cx="605" cy="345" r="4.5" fill="#20130a"/><circle cx="635" cy="345" r="4.5" fill="#20130a"/>
+    <path d="M608 362 Q620 372 632 362" stroke="#20130a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <circle cx="590" cy="358" r="6" fill="#e88" opacity=".55"/><circle cx="650" cy="358" r="6" fill="#e88" opacity=".55"/>
+    <path d="M578 400 Q545 430 540 458" stroke="#a0663a" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <path d="M662 400 Q692 425 700 448" stroke="#a0663a" stroke-width="13" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- speech bubble -->
+  <g id="bubble">
+    <rect x="700" y="238" width="330" height="86" rx="14" fill="#fff8e7" stroke="#8a5a2b" stroke-width="3"/>
+    <path d="M712 318 L678 348 L726 324 Z" fill="#fff8e7" stroke="#8a5a2b" stroke-width="3"/>
+    <text id="bubbleText" x="865" y="272" text-anchor="middle" font-size="19" fill="#4a2c10" font-family="Georgia,serif">
+      <tspan x="865" dy="0">Senja tiba, warung harus siap!</tspan>
+      <tspan x="865" dy="24">Bantu Bu Sari, ya?</tspan>
+    </text>
+  </g>
+  <!-- HOTSPOT 1: lantern on the counter -->
+  <g class="hotspot" id="hs-lantern">
+    <rect class="glow" x="398" y="318" width="86" height="86" rx="12" fill="#ffd34d"/>
+    <g id="lanternArt">
+      <rect x="428" y="326" width="26" height="10" rx="4" fill="#8a5a2b"/>
+      <rect x="416" y="336" width="50" height="52" rx="8" fill="#3b2b12" stroke="#c98d45" stroke-width="4"/>
+      <rect x="426" y="346" width="30" height="32" rx="5" fill="#ffca6a"/>
+      <path d="M441 352 q7 9 0 16 q-7 -7 0 -16" fill="#ff8c1a"/>
+    </g>
+    <text x="441" y="412" text-anchor="middle" font-size="17" fill="#ffe9c4" font-family="Georgia,serif">🏮 Lentera</text>
+  </g>
+  <!-- HOTSPOT 2: the cat sleeping by the stall -->
+  <g class="hotspot" id="hs-cat">
+    <rect class="glow" x="918" y="408" width="170" height="86" rx="12" fill="#ffd34d"/>
+    <g id="catArt">
+      <ellipse cx="1000" cy="462" rx="62" ry="24" fill="#e8912d"/>
+      <circle cx="1052" cy="446" r="24" fill="#e8912d"/>
+      <path d="M1036 428 L1032 408 L1050 420 Z" fill="#e8912d"/><path d="M1058 424 L1066 406 L1072 426 Z" fill="#e8912d"/>
+      <circle cx="1046" cy="444" r="3.5" fill="#20130a"/><circle cx="1062" cy="444" r="3.5" fill="#20130a"/>
+      <path d="M938 462 q-26 -22 -6 -40" stroke="#e8912d" stroke-width="11" fill="none" stroke-linecap="round"/>
+      <path d="M962 448 h34 M966 462 h30" stroke="#b96a25" stroke-width="4"/>
+    </g>
+    <text x="1003" y="512" text-anchor="middle" font-size="17" fill="#ffe9c4" font-family="Georgia,serif">🐈 Kucing Oyen</text>
+  </g>
+  <!-- the brass key, revealed when the cat moves -->
+  <g class="hotspot" id="hs-key" style="display:none">
+    <rect class="glow" x="930" y="470" width="90" height="40" rx="10" fill="#ffd34d"/>
+    <g id="keyArt"><circle cx="952" cy="490" r="11" fill="none" stroke="#ffd34d" stroke-width="6"/><rect x="960" y="485" width="34" height="9" fill="#ffd34d"/><rect x="982" y="494" width="8" height="10" fill="#ffd34d"/></g>
+    <text x="975" y="530" text-anchor="middle" font-size="16" fill="#ffe9c4" font-family="Georgia,serif">🔑 Kunci</text>
+  </g>
+  <!-- HOTSPOT 3: locked cash box -->
+  <g class="hotspot" id="hs-box">
+    <rect class="glow" x="730" y="408" width="130" height="82" rx="12" fill="#ffd34d"/>
+    <rect x="748" y="424" width="96" height="58" rx="8" fill="#5d6d7e" stroke="#2e4053" stroke-width="4"/>
+    <rect x="748" y="424" width="96" height="18" fill="#2e4053"/>
+    <circle cx="796" cy="462" r="10" fill="#ffd34d" stroke="#8a5a2b" stroke-width="3"/>
+    <rect x="793" y="460" width="6" height="10" fill="#5a2d0c"/>
+    <text x="796" y="512" text-anchor="middle" font-size="17" fill="#ffe9c4" font-family="Georgia,serif">🧰 Kotak Uang</text>
+  </g>
+  <!-- hook above the counter for the lantern -->
+  <g class="hotspot" id="hs-hook">
+    <rect class="glow" x="452" y="238" width="10" height="4" fill="none"/>
+    <path d="M60 130 L60 210 q0 16 16 16" stroke="#c98d45" stroke-width="6" fill="none"/>
+    <text x="76" y="252" text-anchor="middle" font-size="16" fill="#ffe9c4" font-family="Georgia,serif">Gantungan</text>
+  </g>
+  <!-- lit lantern (ending) -->
+  <g id="litLantern" style="display:none">
+    <circle cx="76" cy="300" r="66" fill="#ffca6a" opacity=".30"/>
+    <rect x="63" y="252" width="26" height="10" rx="4" fill="#8a5a2b"/>
+    <rect x="51" y="262" width="50" height="56" rx="8" fill="#3b2b12" stroke="#ffd34d" stroke-width="4"/>
+    <rect x="61" y="272" width="30" height="36" rx="5" fill="#ffd873"/>
+    <path d="M76 280 q8 10 0 19 q-8 -9 0 -19" fill="#ff8c1a"/>
+  </g>
+  <!-- customer silhouette (ending) -->
+  <g id="customer" style="display:none">
+    <ellipse cx="180" cy="540" rx="46" ry="8" fill="#000" opacity=".3"/>
+    <path d="M140 540 L152 448 L208 448 L220 540 Z" fill="#274b73"/>
+    <circle cx="180" cy="408" r="34" fill="#7a4a28"/>
+    <path d="M146 402 a34 34 0 0 1 68 0 Z" fill="#17301d"/>
+    <text x="180" y="330" text-anchor="middle" font-size="21" fill="#ffe9c4" font-family="Georgia,serif">“Bu, kopi satu!”</text>
+  </g>
+  <!-- title -->
+  <text x="40" y="52" font-size="34" font-weight="bold" fill="#ffe9c4" font-family="Georgia,serif">Warung Senja</text>
+  <text x="40" y="80" font-size="17" fill="#cfa6ff" font-family="Georgia,serif">a point &amp; click mini-adventure</text>
+</svg>
+<div id="bar">
+  <div id="dialogue"><b>Bu Sari:</b> “Senja tiba! Lentera belum menyala dan kotak uang masih terkunci — pelanggan pertama sebentar lagi datang…”</div>
+  <div id="inv">
+    <span class="label">INVENTORY</span>
+    <div class="slot" id="slot-key" style="visibility:hidden">🔑<small>Brass Key</small></div>
+    <div class="slot" id="slot-lantern" style="visibility:hidden">🏮<small>Lantern</small></div>
+    <div class="slot" id="slot-empty1">·<small>empty</small></div>
+    <div class="slot" id="slot-empty2">·<small>empty</small></div>
+    <div id="hint">Click the glowing hotspots: the lantern, the cat, and the cash box. Pick up two objects, then use them: key → cash box, lantern → the hook.</div>
+  </div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const state={key:false,lantern:false,catMoved:false,boxOpen:false,lit:false,sel:null,done:false};
+const lines={
+ start:'<b>Bu Sari:</b> “Senja tiba! Lentera belum menyala dan kotak uang masih terkunci — pelanggan pertama sebentar lagi datang…”',
+ lantern:'<b>Bu Sari:</b> “Ah, lenteranya! Ambil saja, Nak. Nanti gantung di gantungan dekat pintu.” <i>(Lantern added to inventory)</i>',
+ cat:'<b>Bu Sari:</b> “Oyen! Minggir dulu, Sayang… Eh — apa itu di bawah badanmu? Kunci kuningan!” <i>(The cat moves and reveals a key)</i>',
+ key:'<b>You found the Brass Key!</b> “Nah, ini dia kuncinya!” kata Bu Sari. <i>(Brass Key added to inventory)</i>',
+ boxLocked:'<b>Bu Sari:</b> “Kotak uangnya terkunci rapat. Kuncinya hilang sejak tadi siang… mungkin Oyen tahu di mana.”',
+ boxOpen:'<b>Bu Sari:</b> “Klik! Kotaknya terbuka! Uang kembalian aman. Terima kasih, Nak!”',
+ needKey:'<b>Hint:</b> Select the Brass Key in your inventory first, then click the cash box.',
+ needLantern:'<b>Hint:</b> Select the Lantern in your inventory first, then click the hook by the door.',
+ hookEmpty:'<b>Bu Sari:</b> “Di gantungan itulah lentera digantung, biar warung terang saat maghrib.”',
+ end:'<b>Bu Sari:</b> “Lentera menyala, kotak terbuka — warung siap! Pelanggan pertama datang. <b>‘Bu, kopi satu!’ ☕ — THE END. Terima kasih sudah bermain Warung Senja!</b>”'
+};
+function say(k){$('dialogue').innerHTML=lines[k];}
+function bubble(t1,t2){$('bubbleText').innerHTML='<tspan x="865" dy="0">'+t1+'</tspan>'+(t2?'<tspan x="865" dy="24">'+t2+'</tspan>':'');}
+function refresh(){
+  $('slot-key').style.visibility=state.key?'visible':'hidden';
+  $('slot-lantern').style.visibility=state.lantern?'visible':'hidden';
+  $('slot-empty1').style.display=state.key?'none':'flex';
+  $('slot-empty2').style.display=state.lantern?'none':'flex';
+  $('slot-key').className='slot'+(state.sel==='key'?' sel':'')+(state.boxOpen?' used':'');
+  $('slot-lantern').className='slot'+(state.sel==='lantern'?' sel':'')+(state.lit?' used':'');
+}
+function maybeEnd(){
+  if(state.boxOpen&&state.lit&&!state.done){state.done=true;$('customer').style.display='block';say('end');bubble('Warung siap!','Terima kasih, Nak! ❤');}
+}
+$('hs-lantern').onclick=()=>{if(!state.lantern){state.lantern=true;$('lanternArt').style.opacity='.25';say('lantern');bubble('Ambil lenteranya,','gantung nanti ya!');refresh();}};
+$('hs-cat').onclick=()=>{if(!state.catMoved){state.catMoved=true;$('catArt').setAttribute('transform','translate(120,6)');$('hs-key').style.display='block';say('cat');bubble('Oyen, minggir dulu…','Eh, ada kunci!');}};
+$('hs-key').onclick=()=>{if(!state.key){state.key=true;$('hs-key').style.display='none';say('key');bubble('Nah! Ini dia','kunci kuningannya!');refresh();}};
+$('hs-box').onclick=()=>{if(state.boxOpen)return;if(state.sel==='key'){state.boxOpen=true;say('boxOpen');bubble('Klik! Terbuka!','Kembalian aman.');refresh();maybeEnd();}else if(state.key){say('needKey');}else{say('boxLocked');bubble('Terkunci rapat…','kuncinya di mana?');}};
+$('hs-hook').onclick=()=>{if(state.lit)return;if(state.sel==='lantern'){state.lit=true;$('litLantern').style.display='block';bubble('Nah, terang!','Warung makin cantik.');refresh();maybeEnd();if(!state.done){$('dialogue').innerHTML='<b>Bu Sari:</b> “Lenteranya menyala! Tinggal kotak uangnya — pakai kunci kuningan itu.”';}}else if(state.lantern){say('needLantern');}else{say('hookEmpty');}};
+$('slot-key').onclick=()=>{state.sel=state.sel==='key'?null:'key';refresh();};
+$('slot-lantern').onclick=()=>{state.sel=state.sel==='lantern'?null:'lantern';refresh();};
+// ---- screenshot staging: real game states, driven through the same handlers ----
+const shot=new URLSearchParams(location.search).get('shot');
+if(shot==='dialogue'||shot==='inventory'||shot==='end'){
+  $('hs-lantern').onclick(); $('hs-cat').onclick(); $('hs-key').onclick();
+  if(shot==='dialogue'){say('key');}
+  if(shot==='inventory'){$('slot-key').onclick();$('dialogue').innerHTML='<b>You:</b> The Brass Key is selected. Now click the locked cash box to open it — or select the Lantern and hang it on the hook.';bubble('Pakai kuncinya','ke kotak uang!');}
+  if(shot==='end'){$('slot-key').onclick();$('hs-box').onclick();state.sel='lantern';$('hs-hook').onclick();}
+  refresh();
+}
+refresh();
+</script>
+</body>
+</html>
